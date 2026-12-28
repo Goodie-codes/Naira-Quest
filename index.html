@@ -1,0 +1,99 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Naira Quest</title>
+<link rel=manifest href=manifest.webmanifest><link rel=apple-touch-icon href=i192.png><meta name=theme-color content=#ff5a36><meta name=apple-mobile-web-app-capable content=yes>
+<style>
+@font-face{font-family:H;src:url(h.woff2)}@font-face{font-family:H;src:url(hx.woff2);unicode-range:U+20A0-20C0}
+@font-face{font-family:B;src:url(b.woff2)}@font-face{font-family:B;src:url(bx.woff2);unicode-range:U+20A0-20C0}
+:root{--bg:#fff6e9;--card:#fff;--ink:#1f1a3d;--mut:#6d678a;--a:#e8441f;--b:#0f8b6d;--c:#ffc83d;--hero:linear-gradient(140deg,#2b2160,#5b2a86 55%,#e8441f)}
+[data-t=night]{--bg:#0f0e24;--card:#1b1938;--ink:#f4f1ff;--mut:#aaa5cc;--a:#e0486a;--b:#1fa37a;--c:#ffd666;--hero:linear-gradient(140deg,#1d1b4b,#3b2a78 60%,#a8325c)}
+[data-t=palm]{--bg:#eaf5ec;--card:#fff;--ink:#0d2b22;--mut:#557267;--a:#b9400f;--b:#087a55;--c:#f2b705;--hero:linear-gradient(140deg,#063b2c,#087a55 65%,#c79400)}
+*{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--ink);font:16px/1.45 B,system-ui,sans-serif;padding:calc(14px + env(safe-area-inset-top)) 14px 110px;max-width:520px;margin:auto}
+h1,h2,.big{font-family:H,system-ui;font-weight:800;line-height:1.15}h1{font-size:25px}h2{font-size:19px;margin-bottom:8px}.big{font-size:38px}
+.c{background:var(--card);border-radius:24px;padding:18px;margin:12px 0;box-shadow:0 5px 0 #0000000c}.hero{background:var(--hero);color:#fff}small{color:var(--mut);font-size:13px;display:block}.hero small{color:#ffffffd0}
+.bar{height:12px;background:#8883;border-radius:9px;overflow:hidden;margin:6px 0 2px}.bar i{display:block;height:100%;background:var(--b);border-radius:9px;transition:width .6s}.hero .bar i{background:var(--c)}.over i{background:var(--a)}
+.r{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed #8884}.r:last-child{border:0}
+button,input,select,.file{font:inherit;color:inherit;border-radius:14px;border:2px solid #8884;background:var(--card);padding:9px 12px;min-height:46px}
+button,.file{cursor:pointer}.go{background:var(--a);border-color:var(--a);color:#fff;width:100%}.w{width:100%;margin-top:8px;display:block;text-align:center}input,select{width:100%;margin-top:8px}
+.g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.g button{padding:6px;font-size:13px}.g button.on{background:var(--c);border-color:var(--c);color:#1f1a3d}
+.q{width:100%;text-align:left;margin-top:8px}.q.on{background:var(--b);border-color:var(--b);color:#fff}
+nav{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(500px,95%);display:flex;background:var(--card);border-radius:24px;padding:6px;box-shadow:0 6px 30px #0004}
+nav button{flex:1;border:0;padding:2px;font-size:12px;border-radius:18px}nav button.on{background:var(--c);color:#1f1a3d}
+.badge{display:inline-block;width:31%;text-align:center;font-size:12px;padding:8px 2px;vertical-align:top}.badge b{font-size:30px;display:block}.off{filter:grayscale(1);opacity:.35}
+#toast{position:fixed;top:14px;left:50%;transform:translate(-50%,-90px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:30px;transition:.3s;visibility:hidden;max-width:92%;text-align:center;z-index:9}#toast.on{transform:translate(-50%,0);visibility:visible}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style><body>
+<div style="display:flex;justify-content:space-between;align-items:center"><div><h1 id=hi>Naira Quest</h1><small id=lvl></small></div><button id=th aria-label="Change theme">🎨</button></div>
+<div id=toast role=status></div><main id=app></main><nav></nav>
+<script>
+const $=s=>document.querySelector(s),N=n=>(n<0?'-':'')+'₦'+Math.abs(Math.round(n)).toLocaleString('en-NG'),K='nq2';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const day=(d=new Date())=>d.toLocaleDateString('en-CA'),mon=()=>day().slice(0,7);
+const CATS={Food:['🍲',40000],Data:['📶',20000],Transport:['🚌',25000],Family:['🤝',15000],Fun:['🎮',5000],Trading:['📉',5000],Other:['🧾',15000]};
+const fresh=()=>({name:'',inc:0,move:'2027-12',target:2500000,tx:[],wish:[],q:{},ms:{},xp:0,th:0,bud:Object.fromEntries(Object.entries(CATS).map(([k,v])=>[k,v[1]])),
+parts:{'Rent (1 year)':1300000,'Agent, agreement, caution':400000,'Furniture and basics':500000,'Moving and utilities':100000,'Buffer':200000},insights:[]});
+let S=fresh(),tab='home',kind='out',pick='Food',src='Salary';
+try{Object.assign(S,JSON.parse(localStorage[K]||'{}'))}catch(e){}
+const save=()=>{try{localStorage[K]=JSON.stringify(S)}catch(e){toast('Could not save on this device')}draw()};
+function toast(m){const t=$('#toast');t.textContent=m;t.className='on';clearTimeout(t.x);t.x=setTimeout(()=>t.className='',2200)}
+const sum=(f)=>S.tx.filter(f).reduce((a,x)=>a+x.a,0);
+const fund=()=>sum(x=>x.t==='save'&&x.c==='Move')+sum(x=>x.t==='skip');
+const owed=()=>S.tx.reduce((a,x)=>a+(x.tithe&&!x.paid?x.a*.1:0),0);
+const spent=c=>sum(x=>x.t==='out'&&x.d.startsWith(mon())&&(!c||x.c===c));
+const monthsLeft=()=>{const[y,m]=S.move.split('-').map(Number),n=new Date();return Math.max(1,(y-n.getFullYear())*12+m-n.getMonth()-1)};
+const budget=()=>Object.values(S.bud).reduce((a,b)=>a+b,0);
+function streak(){const s=new Set(S.tx.map(x=>x.d).concat(Object.keys(S.q)));let n=0,d=new Date();if(!s.has(day(d)))d.setDate(d.getDate()-1);while(s.has(day(d))){n++;d.setDate(d.getDate()-1)}return n}
+const bar=(v,m)=>`<div class="bar${v>m?' over':''}"><i style="width:${Math.min(100,m?v/m*100:0)}%"></i></div>`;
+const row=(a,b)=>`<div class=r><span>${a}</span><b>${b}</b></div>`;
+const Q=['No impulse buy today','No in-app or livestream spend','Logged every naira','Added a note to each transfer'];
+const M=['Pick 3 areas (Yaba, Surulere, Ogudu…)','Test the commute at rush hour','Inspect 5 apartments','Confirm the total package cost','Verify landlord and get a receipt','Pay, pack and move'];
+const views={
+home(){const f=fund(),left=budget()-spent(),n=new Date(),days=new Date(n.getFullYear(),n.getMonth()+1,0).getDate()-n.getDate()+1,need=Math.max(0,S.target-f)/monthsLeft(),today=S.q[day()]||{};
+return `<div class="c hero"><small>Safe to spend today</small><div class=big>${N(Math.max(0,left/days))}</div><small>${left<0?'You are '+N(-left)+' over budget this month':N(left)+' left in this month’s budget'}</small></div>
+<div class=c><h2>🏠 Mainland fund</h2><div class=big>${N(f)}</div>${bar(f,S.target)}<small>${Math.floor(f/S.target*100)}% of ${N(S.target)}. Save ${N(need)} a month to move by ${new Date(S.move+'-02').toLocaleString('en',{month:'long',year:'numeric'})}.</small>
+<div style="font-size:32px;margin-top:6px">${['🧱','🚪','🪟','🛏️','🔑'].map((e,i)=>`<span class="${f>=S.target*(i+1)/5?'':'off'}">${e}</span>`).join(' ')}</div></div>
+${!S.inc?'<div class=c><h2>Start here</h2><small>Set your monthly income in Plan.</small><button class="go w" data-go=plan>Set up my plan</button></div>':''}
+<div class=c><h2>Daily quests · 🔥 ${streak()} day streak</h2>${Q.map((q,i)=>`<button class="q${today[i]?' on':''}" data-q=${i}>${today[i]?'✅':'⬜'} ${q}</button>`).join('')}</div>`},
+add(){const opts=kind==='out'?Object.keys(CATS):kind==='in'?['Salary','Gift','Other']:['Move','Emergency','Invest'];
+return `<div class=c><h2>Log money</h2><div class=g>${[['out','💸 Spent'],['in','💰 Received'],['save','🐷 Saved']].map(([k,l])=>`<button data-kind=${k} class="${kind===k?'on':''}">${l}</button>`).join('')}</div>
+<input id=amt type=number inputmode=decimal placeholder="Amount ₦" aria-label=Amount><div class=g>${opts.map(o=>`<button data-pick="${o}" class="${pick===o?'on':''}">${CATS[o]?CATS[o][0]+' ':''}${o}</button>`).join('')}</div>
+<input id=note placeholder="What was it for?" aria-label=Note><button class="go w" id=log>Save entry</button>${kind==='in'?'<small>Salary and Gift set aside 10% tithe automatically.</small>':''}</div>
+<div class=c><h2>Recent</h2>${S.tx.slice(-15).reverse().map(x=>`<div class=r><span>${esc(x.n||x.c)}<small>${x.d} · ${x.c}</small></span><b>${x.t==='out'?'-':'+'}${N(x.a)} <button data-del=${x.id} aria-label=Delete>✕</button></b></div>`).join('')||'<small>Nothing yet. Your first entry earns XP.</small>'}</div>`},
+boss(){const beat=sum(x=>x.t==='skip'),hp=Math.max(0,100000-beat%100000),n=Date.now();
+return `<div class="c hero" style=text-align:center><div style=font-size:64px>👹</div><h2>Impulse Monster · Level ${1+Math.floor(beat/100000)}</h2>${bar(hp,100000)}<small>${N(hp)} HP. Every purchase you skip hits it.</small></div>
+<div class=c><h2>48-hour pause</h2><small>Want something? Park it here first. Skip it, move that cash to your fund, and the monster takes damage.</small><input id=wn placeholder="Item" aria-label=Item><input id=wa type=number inputmode=decimal placeholder="Price ₦" aria-label=Price><button class="go w" id=park>Park it</button></div>
+${S.wish.map(w=>{const h=Math.ceil((w.until-n)/36e5);return `<div class=c>${row(esc(w.n),N(w.a))}<button class=w data-skip=${w.id}>⚔️ Skip it (I moved the cash)</button><button class=w data-buy=${w.id} ${h>0?'disabled':''}>${h>0?'⏳ Can buy in '+h+'h':'Buy it'}</button></div>`}).join('')}`},
+plan(){const out=budget(),tithe=S.inc*.1,need=Math.max(0,S.target-fund())/monthsLeft(),free=S.inc-tithe-out,gap=need-free;
+return `<div class=c><h2>My numbers</h2><small>Name</small><input data-set=name value="${esc(S.name)}"><small>Monthly income ₦</small><input data-set=inc type=number value="${S.inc||''}"><small>Move month</small><input data-set=move type=month value="${S.move}"><small>Move budget ₦</small><input data-set=target type=number value="${S.target}"></div>
+<div class=c><h2>${!S.inc?'Add your income':gap<=0?'✅ Plan works':'⚠️ Short '+N(gap)+' a month'}</h2>${row('🙏 Tithe',N(tithe))}${row('🧺 Spending budgets',N(out))}${row('🏠 Move fund',N(Math.max(0,Math.min(need,free))))}${row('🛟 Emergency (60% of rest)',N(Math.max(0,-gap)*.6))}${row('📈 Invest (40% of rest)',N(Math.max(0,-gap)*.4))}<small>Keep the move money in a money market fund or T-bills, not in forex.</small></div>
+<div class=c><h2>Monthly budgets</h2>${Object.keys(CATS).map(c=>`<small>${CATS[c][0]} ${c}: spent ${N(spent(c))}</small>${bar(spent(c),S.bud[c])}<input data-bud=${c} type=number value="${S.bud[c]}" aria-label="${c} budget">`).join('')}</div>`},
+more(){const badges=[['🌱','First entry',S.tx.length],['🔥','7-day streak',streak()>=7],['🙏','Tithe clear',S.tx.some(x=>x.tithe)&&!owed()],['🧱','First ₦100k',fund()>=1e5],['⚔️','First skip',S.tx.some(x=>x.t==='skip')],['🏠','Fund full',fund()>=S.target]];
+return `<div class=c><h2>🙏 Tithe due</h2><div class=big>${N(owed())}</div>${S.tx.filter(x=>x.tithe).reverse().map(x=>`<button class="q${x.paid?' on':''}" data-paid=${x.id}>${x.paid?'✅':'⬜'} ${x.c} ${N(x.a)} → ${N(x.a*.1)}</button>`).join('')||'<small>Log a salary or gift and it appears here.</small>'}</div>
+<div class=c><h2>🏅 Badges</h2>${badges.map(([e,l,on])=>`<span class="badge${on?'':' off'}"><b>${e}</b>${l}</span>`).join('')}</div>
+<div class=c><h2>📦 Move missions</h2>${M.map((m,i)=>`<button class="q${S.ms[i]?' on':''}" data-ms=${i}>${S.ms[i]?'✅':'⬜'} ${m}</button>`).join('')}</div>
+<div class=c><h2>Move cost split</h2>${Object.entries(S.parts).map(([a,b])=>row(esc(a),N(b))).join('')}<small>A suggested split, not quoted prices.</small></div>
+${S.insights.length?`<div class=c><h2>🔍 2026 money leaks</h2>${S.insights.map(([a,b])=>row(esc(a),esc(b))).join('')}</div>`:''}
+<div class=c><h2>📲 App and data</h2><small>Android: Chrome menu → Install app. iPhone: Safari Share → Add to Home Screen.</small><small>Data stays on this phone. Back it up monthly.</small><button class=w id=exp>Download backup</button><label class="file w">Import backup<input type=file id=imp accept=.json hidden></label></div>`}};
+function draw(){document.documentElement.dataset.t=['','night','palm'][S.th];$('#hi').textContent=S.name?'Hey '+S.name+' 👋':'Naira Quest';
+$('#lvl').textContent=`Level ${1+Math.floor(S.xp/100)} · ${S.xp} XP`;$('#app').innerHTML=views[tab]();
+$('nav').innerHTML=[['home','🏠','Home'],['add','➕','Log'],['boss','👹','Boss'],['plan','🧮','Plan'],['more','🏅','More']].map(([k,e,l])=>`<button data-go=${k} class="${tab===k?'on':''}">${e}<br>${l}</button>`).join('')}
+const id=()=>Date.now()+Math.random().toString(36).slice(2,6);
+const val=s=>{const v=+$(s).value;return v>0?v:0};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if(d.go){tab=d.go;draw();return scrollTo(0,0)}
+if(b.id==='th'){S.th=(S.th+1)%3;return save()}
+if(d.kind){kind=d.kind;pick={out:'Food',in:'Salary',save:'Move'}[kind];return draw()}
+if(d.pick){pick=d.pick;const a=$('#amt').value,n=$('#note').value;draw();$('#amt').value=a;$('#note').value=n;return}
+if(b.id==='log'){const a=val('#amt');if(!a)return toast('Enter an amount');const xp=kind==='save'?30:10;S.tx.push({id:id(),t:kind,c:pick,a,n:$('#note').value.trim(),d:day(),xp,tithe:kind==='in'&&pick!=='Other',paid:false});S.xp+=xp;save();
+return toast(kind==='out'&&spent(pick)>S.bud[pick]?pick+' budget exceeded':kind==='in'&&pick!=='Other'?'Tithe set aside: '+N(a*.1):'+'+xp+' XP')}
+if(d.del){const x=S.tx.find(x=>x.id===d.del);if(!confirm('Delete this entry?'))return;S.xp-=x.xp||0;S.tx=S.tx.filter(y=>y!==x);return save()}
+if(d.q){const t=day(),q=S.q[t]||={};q[d.q]=!q[d.q];S.xp+=q[d.q]?10:-10;if(!Object.values(q).some(Boolean))delete S.q[t];return save()}
+if(b.id==='park'){const a=val('#wa'),n=$('#wn').value.trim();if(!a||!n)return toast('Add the item and price');S.wish.push({id:id(),n,a,until:Date.now()+1728e5});return save()}
+if(d.skip||d.buy){const w=S.wish.find(w=>w.id===(d.skip||d.buy));S.wish=S.wish.filter(x=>x!==w);const sk=!!d.skip;S.tx.push({id:id(),t:sk?'skip':'out',c:sk?'Move':'Other',a:w.a,n:w.n,d:day(),xp:sk?50:0});if(sk){S.xp+=50;toast('Critical hit! '+N(w.a)+' to your fund')}return save()}
+if(d.paid){const x=S.tx.find(x=>x.id===d.paid);x.paid=!x.paid;S.xp+=x.paid?20:-20;return save()}
+if(d.ms){S.ms[d.ms]=!S.ms[d.ms];S.xp+=S.ms[d.ms]?50:-50;return save()}
+if(b.id==='exp'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='naira-quest-backup.json';a.click()}});
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
+if(d.set){S[d.set]=['inc','target'].includes(d.set)?Math.max(0,+t.value):(t.value||S[d.set]);if(d.set==='name')S.name=t.value;save()}
+if(d.bud){S.bud[d.bud]=Math.max(0,+t.value);save()}
+if(t.id==='imp'&&t.files[0])t.files[0].text().then(s=>{const o=JSON.parse(s);if(!Array.isArray(o.tx))throw 0;if(S.tx.length&&!confirm('Replace the data on this phone?'))return;S=Object.assign(fresh(),o);save();toast('Imported')}).catch(()=>toast('That is not a Naira Quest backup'))});
+draw();if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
